@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 말씀</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background-color: #d8dce2; /* 박스 밖: 약간 어두운 회색 */
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      color: #1f2937;
+    }
+
+    .page-container {
+      width: 100%;
+      max-width: 960px; /* PC 화면에서 가로로 길게 */
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-box {
+      width: 100%;
+      background-color: #f8f9fa; /* 박스 안: 밝은 회색 */
+      border-radius: 16px; /* 모서리 라운드 처리 */
+      padding: 24px 32px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 첫 번째 박스: 오늘의 말씀 */
+    .word-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .word-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .header-right-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .date-selector {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+      color: #374151;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .word-body-row {
+      padding-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .word-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .word-date {
+      font-size: 1.25rem;
+      font-weight: 700; /* 폰트 진하게 */
+      color: #111827;
+      line-height: 1.4;
+    }
+
+    .word-passage {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1f2937;
+      line-height: 1.4;
+    }
+
+    .word-tomorrow {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #374151;
+      line-height: 1.5;
+    }
+
+    .bible-icon-box {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background-color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #374151;
+    }
+
+    .bible-icon-box svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    /* 두 번째 박스: 성경본문 */
+    .passage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .section-heading {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #4b5563;
+      line-height: 1.4;
+    }
+
+    .passage-controls,
+    .lang-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .control-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+      color: #374151;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .control-btn:hover {
+      background-color: #e5e7eb;
+    }
+
+    .control-btn.active {
+      background-color: #1f2937;
+      color: #ffffff;
+      border-color: #1f2937;
+    }
+
+    .passage-body {
+      padding-top: 20px;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      font-size: 16px;
+      color: #1f2937;
+      line-height: 1.7;
+    }
+
+    .verse-row {
+      line-height: 1.75;
+    }
+
+    .passage-status {
+      min-height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+    }
+
+    /* 세 번째 박스: 찬양과 감사 */
+    .praise-header {
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .praise-items {
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .praise-item {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .praise-line {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #111827;
+      line-height: 1.5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .praise-category {
+      font-weight: 700;
+      color: #374151;
+      margin-right: 6px;
+    }
+
+    .praise-reference {
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: left;
+    }
+
+    /* 모바일 화면에서는 기존 카드 너비와 패딩 유지 */
+    @media (max-width: 600px) {
+      .page-container {
+        max-width: 480px;
+      }
+
+      .card-box {
+        padding: 24px;
+      }
+
+      .word-body-row {
+        gap: 16px;
+      }
+
+      .praise-item {
+        padding: 14px 16px;
+      }
+
+      .praise-line {
+        font-size: 0.95rem;
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <!-- 상단 카드: 오늘의 말씀 -->
+    <main class="card-box word-card" aria-label="오늘의 말씀">
+      <div class="word-header">
+        <h2 id="word-title" class="section-heading">오늘의 말씀</h2>
+        <div class="header-right-controls">
+          <!-- 7일치 테스트 확인용 날짜 선택 드롭다운 (기본값: 오늘 날짜) -->
+          <select id="date-select" class="date-selector" aria-label="날짜 선택"></select>
+          <div class="lang-controls" role="group" aria-label="언어 선택">
+            <button type="button" class="control-btn lang-btn active" data-lang="ko">한국어</button>
+            <button type="button" class="control-btn lang-btn" data-lang="en">English</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="word-body-row">
+        <div class="word-content">
+          <h1 id="word-date" class="word-date">불러오는 중...</h1>
+          <p id="word-passage" class="word-passage"></p>
+          <p id="word-tomorrow" class="word-tomorrow"></p>
+        </div>
+
+        <!-- 오른쪽 성경 아이콘 -->
+        <div class="bible-icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <line x1="12" y1="7" x2="12" y2="13"></line>
+            <line x1="9" y1="10" x2="15" y2="10"></line>
+          </svg>
+        </div>
+      </div>
+    </main>
+
+    <!-- 중단 카드: 성경본문 -->
+    <section class="card-box" aria-label="성경본문">
+      <div class="passage-header">
+        <h2 id="passage-heading" class="section-heading">성경본문</h2>
+        <div class="passage-controls">
+          <button type="button" id="font-decrease" class="control-btn" aria-label="글자 크기 축소">가-</button>
+          <button type="button" id="font-increase" class="control-btn" aria-label="글자 크기 확대">가+</button>
+          <button type="button" class="control-btn version-btn active" data-version="개역한글">개역한글</button>
+          <button type="button" class="control-btn version-btn" data-version="NIV">NIV</button>
+          <button type="button" class="control-btn version-btn" data-version="NLT">NLT</button>
+        </div>
+      </div>
+
+      <div id="passage-content" class="passage-body">
+        <div class="passage-status">구글 시트에서 말씀을 불러오는 중입니다...</div>
+      </div>
+    </section>
+
+    <!-- 하단 카드: 찬양과 감사 -->
+    <section class="card-box" aria-label="찬양과 감사">
+      <div class="praise-header">
+        <h2 id="praise-main-title" class="section-heading">찬양과 감사</h2>
+      </div>
+      <div id="praise-items" class="praise-items"></div>
+    </section>
+  </div>
+
+  <script>
+    const SHEET_ID = "1VWm0TSnFzIlVCl2Yyf1nrDdUi6FwmvnbD4oxcF4aSRs";
+    const SHEET_GID = "0";
+    const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
+
+    const appState = {
+      lang: "ko",
+      version: "개역한글",
+      fontSizePx: 16,
+      records: [],
+      selectedDate: "",
+      loadError: false
+    };
+
+    const uiLabels = {
+      ko: {
+        wordTitle: "오늘의 말씀",
+        passageHeading: "성경본문",
+        praiseTitle: "찬양과 감사",
+        praiseCategory: "찬양",
+        thanksCategory: "감사",
+        emptyMessage: "본문 내용이 없습니다",
+        errorMessage: "구글 시트 데이터를 불러오지 못했습니다. 시트 공유 권한을 확인해 주세요."
+      },
+      en: {
+        wordTitle: "Today's Word",
+        passageHeading: "Scripture Passage",
+        praiseTitle: "Praise & Thanksgiving",
+        praiseCategory: "Praise",
+        thanksCategory: "Thanksgiving",
+        emptyMessage: "No passage content available",
+        errorMessage: "Failed to load Google Sheet data. Please check sharing permissions."
+      }
+    };
+
+    // 로컬 기준 오늘 날짜 (YYYY-MM-DD)
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    // YYYY-MM-DD를 한국어/영어 요일 포함 날짜로 포맷
+    function formatDisplayDate(isoDate, lang) {
+      if (!isoDate) return "";
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      if (Number.isNaN(dateObj.getTime())) return isoDate;
+
+      if (lang === "ko") {
+        const weekdays = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+        return `${y}년 ${m}월 ${d}일 ${weekdays[dateObj.getDay()]}`;
+      }
+      return dateObj.toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+    }
+
+    // Google GViz 응답 파싱
+    function parseGvizJson(rawText) {
+      const jsonText = rawText.replace(/^[^(]+\(/, "").replace(/\);?\s*$/, "");
+      const payload = JSON.parse(jsonText);
+      const cols = payload.table.cols.map((c) => (c.label || "").trim());
+      const rows = payload.table.rows || [];
+
+      return rows
+        .map((row) => {
+          const item = {};
+          cols.forEach((colName, idx) => {
+            if (!colName) return;
+            const cell = row.c[idx];
+            let val = cell ? (cell.f || cell.v || "") : "";
+            // GViz Date(YYYY,M,D) 형식 처리
+            if (typeof val === "string" && val.startsWith("Date(")) {
+              const nums = val.slice(5, -1).split(",").map(Number);
+              val = `${nums[0]}-${String(nums[1] + 1).padStart(2, "0")}-${String(nums[2]).padStart(2, "0")}`;
+            }
+            item[colName] = String(val).trim();
+          });
+          return item;
+        })
+        .filter((item) => item.date);
+    }
+
+    function populateDateSelector() {
+      const selectEl = document.getElementById("date-select");
+      selectEl.innerHTML = "";
+      appState.records.forEach((rec) => {
+        const opt = document.createElement("option");
+        opt.value = rec.date;
+        opt.textContent = `${rec.date} (${rec.passage_ko || ""})`;
+        opt.selected = rec.date === appState.selectedDate;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function renderAll() {
+      const labels = uiLabels[appState.lang];
+      document.documentElement.lang = appState.lang;
+
+      document.getElementById("word-title").textContent = labels.wordTitle;
+      document.getElementById("passage-heading").textContent = labels.passageHeading;
+      document.getElementById("praise-main-title").textContent = labels.praiseTitle;
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === appState.lang);
+      });
+      document.querySelectorAll(".version-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.version === appState.version);
+      });
+
+      const currentRecord = appState.records.find((r) => r.date === appState.selectedDate) || appState.records[0];
+
+      if (!currentRecord) {
+        document.getElementById("word-date").textContent = formatDisplayDate(getTodayISO(), appState.lang);
+        document.getElementById("word-passage").textContent = "";
+        document.getElementById("word-tomorrow").textContent = "";
+        const bodyEl = document.getElementById("passage-content");
+        bodyEl.innerHTML = `<div class="passage-status">${appState.loadError ? labels.errorMessage : labels.emptyMessage}</div>`;
+        return;
+      }
+
+      // 1. 상단 카드: 오늘의 말씀
+      document.getElementById("word-date").textContent = formatDisplayDate(currentRecord.date, appState.lang);
+      document.getElementById("word-passage").textContent =
+        appState.lang === "ko" ? currentRecord.passage_ko : currentRecord.passage_en;
+      document.getElementById("word-tomorrow").textContent =
+        appState.lang === "ko" ? currentRecord.tomorrow_ko : currentRecord.tomorrow_en;
+
+      // 2. 중단 카드: 성경본문
+      const bodyEl = document.getElementById("passage-content");
+      bodyEl.innerHTML = "";
+      bodyEl.style.fontSize = `${appState.fontSizePx}px`;
+
+      const versionKeyMap = {
+        "개역한글": "verses_kor",
+        "NIV": "verses_niv",
+        "NLT": "verses_nlt"
+      };
+      const rawVerses = currentRecord[versionKeyMap[appState.version]] || "";
+      const verseLines = rawVerses.split("||").map((v) => v.trim()).filter(Boolean);
+
+      if (!verseLines.length) {
+        const emptyDiv = document.createElement("div");
+        emptyDiv.className = "passage-status";
+        emptyDiv.textContent = labels.emptyMessage;
+        bodyEl.appendChild(emptyDiv);
+      } else {
+        verseLines.forEach((line) => {
+          const p = document.createElement("p");
+          p.className = "verse-row";
+          p.textContent = line;
+          bodyEl.appendChild(p);
+        });
+      }
+
+      // 3. 하단 카드: 찬양과 감사
+      const listEl = document.getElementById("praise-items");
+      listEl.innerHTML = "";
+
+      const items = appState.lang === "ko"
+        ? [
+            { category: labels.praiseCategory, text: currentRecord.praise_ko, ref: currentRecord.praise_ref_ko },
+            { category: labels.thanksCategory, text: currentRecord.thanks_ko, ref: currentRecord.thanks_ref_ko }
+          ]
+        : [
+            { category: labels.praiseCategory, text: currentRecord.praise_en, ref: currentRecord.praise_ref_en },
+            { category: labels.thanksCategory, text: currentRecord.thanks_en, ref: currentRecord.thanks_ref_en }
+          ];
+
+      items.forEach((item) => {
+        if (!item.text) return;
+        const card = document.createElement("article");
+        card.className = "praise-item";
+
+        const lineEl = document.createElement("p");
+        lineEl.className = "praise-line";
+
+        const catSpan = document.createElement("span");
+        catSpan.className = "praise-category";
+        catSpan.textContent = item.category;
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = item.text;
+
+        lineEl.append(catSpan, textSpan);
+
+        const refEl = document.createElement("p");
+        refEl.className = "praise-reference";
+        refEl.textContent = item.ref;
+
+        card.append(lineEl, refEl);
+        listEl.appendChild(card);
+      });
+    }
+
+    async function loadSheetData() {
+      try {
+        const res = await fetch(GVIZ_URL);
+        if (!res.ok) throw new Error("Network response was not ok");
+        const text = await res.text();
+        appState.records = parseGvizJson(text);
+
+        const today = getTodayISO();
+        const hasToday = appState.records.some((r) => r.date === today);
+        appState.selectedDate = hasToday ? today : (appState.records[0]?.date || "");
+
+        populateDateSelector();
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        appState.loadError = true;
+        renderAll();
+      }
+    }
+
+    // 이벤트 연결
+    document.getElementById("date-select").addEventListener("change", (e) => {
+      appState.selectedDate = e.target.value;
+      renderAll();
+    });
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appState.lang = btn.dataset.lang;
+        renderAll();
+      });
+    });
+
+    document.getElementById("font-decrease").addEventListener("click", () => {
+      appState.fontSizePx = Math.max(13, appState.fontSizePx - 2);
+      renderAll();
+    });
+
+    document.getElementById("font-increase").addEventListener("click", () => {
+      appState.fontSizePx = Math.min(26, appState.fontSizePx + 2);
+      renderAll();
+    });
+
+    document.querySelectorAll(".version-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appState.version = btn.dataset.version;
+        renderAll();
+      });
+    });
+
+    loadSheetData();
+  </script>
+</body>
+</html>
