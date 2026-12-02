@@ -94,10 +94,17 @@
       line-height: 1.4;
     }
 
-    .word-passage {
+    .word-chapter {
       font-size: 1.05rem;
-      font-weight: 600;
+      font-weight: 700;
       color: #1f2937;
+      line-height: 1.4;
+    }
+
+    .word-passage {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #374151;
       line-height: 1.4;
     }
 
@@ -275,7 +282,6 @@
       <div class="word-header">
         <h2 id="word-title" class="section-heading">오늘의 말씀</h2>
         <div class="header-right-controls">
-          <!-- 7일치 테스트 확인용 날짜 선택 드롭다운 (기본값: 오늘 날짜) -->
           <select id="date-select" class="date-selector" aria-label="날짜 선택"></select>
           <div class="lang-controls" role="group" aria-label="언어 선택">
             <button type="button" class="control-btn lang-btn active" data-lang="ko">한국어</button>
@@ -287,6 +293,7 @@
       <div class="word-body-row">
         <div class="word-content">
           <h1 id="word-date" class="word-date">불러오는 중...</h1>
+          <p id="word-chapter" class="word-chapter"></p>
           <p id="word-passage" class="word-passage"></p>
           <p id="word-tomorrow" class="word-tomorrow"></p>
         </div>
@@ -333,7 +340,7 @@
   <script>
     const SHEET_ID = "1VWm0TSnFzIlVCl2Yyf1nrDdUi6FwmvnbD4oxcF4aSRs";
     const SHEET_GID = "0";
-    const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
+    const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}&headers=1`;
 
     const appState = {
       lang: "ko",
@@ -347,6 +354,7 @@
     const uiLabels = {
       ko: {
         wordTitle: "오늘의 말씀",
+        defaultChapter: "",
         passageHeading: "성경본문",
         praiseTitle: "찬양과 감사",
         praiseCategory: "찬양",
@@ -356,6 +364,7 @@
       },
       en: {
         wordTitle: "Today's Word",
+        defaultChapter: "",
         passageHeading: "Scripture Passage",
         praiseTitle: "Praise & Thanksgiving",
         praiseCategory: "Praise",
@@ -365,7 +374,6 @@
       }
     };
 
-    // 로컬 기준 오늘 날짜 (YYYY-MM-DD)
     function getTodayISO() {
       const now = new Date();
       const y = now.getFullYear();
@@ -374,7 +382,6 @@
       return `${y}-${m}-${d}`;
     }
 
-    // YYYY-MM-DD를 한국어/영어 요일 포함 날짜로 포맷
     function formatDisplayDate(isoDate, lang) {
       if (!isoDate) return "";
       const [y, m, d] = isoDate.split("-").map(Number);
@@ -393,7 +400,6 @@
       });
     }
 
-    // Google GViz 응답 파싱
     function parseGvizJson(rawText) {
       const jsonText = rawText.replace(/^[^(]+\(/, "").replace(/\);?\s*$/, "");
       const payload = JSON.parse(jsonText);
@@ -407,7 +413,6 @@
             if (!colName) return;
             const cell = row.c[idx];
             let val = cell ? (cell.f || cell.v || "") : "";
-            // GViz Date(YYYY,M,D) 형식 처리
             if (typeof val === "string" && val.startsWith("Date(")) {
               const nums = val.slice(5, -1).split(",").map(Number);
               val = `${nums[0]}-${String(nums[1] + 1).padStart(2, "0")}-${String(nums[2]).padStart(2, "0")}`;
@@ -450,6 +455,7 @@
 
       if (!currentRecord) {
         document.getElementById("word-date").textContent = formatDisplayDate(getTodayISO(), appState.lang);
+        document.getElementById("word-chapter").textContent = "";
         document.getElementById("word-passage").textContent = "";
         document.getElementById("word-tomorrow").textContent = "";
         const bodyEl = document.getElementById("passage-content");
@@ -459,6 +465,8 @@
 
       // 1. 상단 카드: 오늘의 말씀
       document.getElementById("word-date").textContent = formatDisplayDate(currentRecord.date, appState.lang);
+      document.getElementById("word-chapter").textContent =
+        appState.lang === "ko" ? (currentRecord.chapter_ko || "") : (currentRecord.chapter_en || "");
       document.getElementById("word-passage").textContent =
         appState.lang === "ko" ? currentRecord.passage_ko : currentRecord.passage_en;
       document.getElementById("word-tomorrow").textContent =
@@ -551,7 +559,6 @@
       }
     }
 
-    // 이벤트 연결
     document.getElementById("date-select").addEventListener("change", (e) => {
       appState.selectedDate = e.target.value;
       renderAll();
