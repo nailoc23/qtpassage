@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>오늘의 말씀</title>
+  <title>Today's Word</title>
   <style>
     * {
       box-sizing: border-box;
@@ -278,21 +278,21 @@
 <body>
   <div class="page-container">
     <!-- 상단 카드: 오늘의 말씀 -->
-    <main class="card-box word-card" aria-label="오늘의 말씀">
+    <main class="card-box word-card" aria-label="Today's Word">
       <div class="word-header">
-        <h2 id="word-title" class="section-heading">오늘의 말씀</h2>
+        <h2 id="word-title" class="section-heading">Today's Word</h2>
         <div class="header-right-controls">
-          <select id="date-select" class="date-selector" aria-label="날짜 선택"></select>
-          <div class="lang-controls" role="group" aria-label="언어 선택">
-            <button type="button" class="control-btn lang-btn active" data-lang="ko">한국어</button>
-            <button type="button" class="control-btn lang-btn" data-lang="en">English</button>
+          <select id="date-select" class="date-selector" aria-label="Select Date"></select>
+          <div class="lang-controls" role="group" aria-label="Select Language">
+            <button type="button" class="control-btn lang-btn" data-lang="ko">한국어</button>
+            <button type="button" class="control-btn lang-btn active" data-lang="en">English</button>
           </div>
         </div>
       </div>
 
       <div class="word-body-row">
         <div class="word-content">
-          <h1 id="word-date" class="word-date">불러오는 중...</h1>
+          <h1 id="word-date" class="word-date">Loading...</h1>
           <p id="word-chapter" class="word-chapter"></p>
           <p id="word-passage" class="word-passage"></p>
           <p id="word-tomorrow" class="word-tomorrow"></p>
@@ -311,27 +311,27 @@
     </main>
 
     <!-- 중단 카드: 성경본문 -->
-    <section class="card-box" aria-label="성경본문">
+    <section class="card-box" aria-label="Scripture Passage">
       <div class="passage-header">
-        <h2 id="passage-heading" class="section-heading">성경본문</h2>
+        <h2 id="passage-heading" class="section-heading">Scripture Passage</h2>
         <div class="passage-controls">
-          <button type="button" id="font-decrease" class="control-btn" aria-label="글자 크기 축소">가-</button>
-          <button type="button" id="font-increase" class="control-btn" aria-label="글자 크기 확대">가+</button>
-          <button type="button" class="control-btn version-btn active" data-version="개역한글">개역한글</button>
-          <button type="button" class="control-btn version-btn" data-version="NIV">NIV</button>
+          <button type="button" id="font-decrease" class="control-btn" aria-label="Decrease font size">가-</button>
+          <button type="button" id="font-increase" class="control-btn" aria-label="Increase font size">가+</button>
+          <button type="button" class="control-btn version-btn" data-version="개역한글">개역한글</button>
+          <button type="button" class="control-btn version-btn active" data-version="NIV">NIV</button>
           <button type="button" class="control-btn version-btn" data-version="NLT">NLT</button>
         </div>
       </div>
 
       <div id="passage-content" class="passage-body">
-        <div class="passage-status">구글 시트에서 말씀을 불러오는 중입니다...</div>
+        <div class="passage-status">Loading scripture passage...</div>
       </div>
     </section>
 
     <!-- 하단 카드: 찬양과 감사 -->
-    <section class="card-box" aria-label="찬양과 감사">
+    <section class="card-box" aria-label="Praise & Thanksgiving">
       <div class="praise-header">
-        <h2 id="praise-main-title" class="section-heading">찬양과 감사</h2>
+        <h2 id="praise-main-title" class="section-heading">Praise &amp; Thanksgiving</h2>
       </div>
       <div id="praise-items" class="praise-items"></div>
     </section>
@@ -342,9 +342,10 @@
     const SHEET_GID = "0";
     const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}&headers=1`;
 
+    // 기본값: English 및 NIV
     const appState = {
-      lang: "ko",
-      version: "개역한글",
+      lang: "en",
+      version: "NIV",
       fontSizePx: 16,
       records: [],
       selectedDate: "",
@@ -353,6 +354,7 @@
 
     const uiLabels = {
       ko: {
+        pageTitle: "오늘의 말씀",
         wordTitle: "오늘의 말씀",
         defaultChapter: "",
         passageHeading: "성경본문",
@@ -360,9 +362,10 @@
         praiseCategory: "찬양",
         thanksCategory: "감사",
         emptyMessage: "본문 내용이 없습니다",
-        errorMessage: "구글 시트 데이터를 불러오지 못했습니다. 시트 공유 권한을 확인해 주세요."
+        errorMessage: "데이터를 불러오지 못했습니다. 공유 권한을 확인해 주세요."
       },
       en: {
+        pageTitle: "Today's Word",
         wordTitle: "Today's Word",
         defaultChapter: "",
         passageHeading: "Scripture Passage",
@@ -370,7 +373,7 @@
         praiseCategory: "Praise",
         thanksCategory: "Thanksgiving",
         emptyMessage: "No passage content available",
-        errorMessage: "Failed to load Google Sheet data. Please check sharing permissions."
+        errorMessage: "Failed to load data. Please check sharing permissions."
       }
     };
 
@@ -424,13 +427,17 @@
         .filter((item) => item.date);
     }
 
+    // 현재 선택된 언어(ko / en)에 맞춰 콤보박스 옵션 갱신
     function populateDateSelector() {
       const selectEl = document.getElementById("date-select");
       selectEl.innerHTML = "";
       appState.records.forEach((rec) => {
         const opt = document.createElement("option");
         opt.value = rec.date;
-        opt.textContent = `${rec.date} (${rec.passage_ko || ""})`;
+        const passageLabel = appState.lang === "ko"
+          ? (rec.passage_ko || rec.passage_en || "")
+          : (rec.passage_en || rec.passage_ko || "");
+        opt.textContent = passageLabel ? `${rec.date} (${passageLabel})` : rec.date;
         opt.selected = rec.date === appState.selectedDate;
         selectEl.appendChild(opt);
       });
@@ -439,10 +446,14 @@
     function renderAll() {
       const labels = uiLabels[appState.lang];
       document.documentElement.lang = appState.lang;
+      document.title = labels.pageTitle;
 
       document.getElementById("word-title").textContent = labels.wordTitle;
       document.getElementById("passage-heading").textContent = labels.passageHeading;
       document.getElementById("praise-main-title").textContent = labels.praiseTitle;
+
+      // 콤보박스 메뉴도 언어 상태에 맞춰 갱신
+      populateDateSelector();
 
       document.querySelectorAll(".lang-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.lang === appState.lang);
@@ -550,7 +561,6 @@
         const hasToday = appState.records.some((r) => r.date === today);
         appState.selectedDate = hasToday ? today : (appState.records[0]?.date || "");
 
-        populateDateSelector();
         renderAll();
       } catch (err) {
         console.error(err);
@@ -564,9 +574,11 @@
       renderAll();
     });
 
+    // 언어 전환 시 성경 번역본(개역한글 / NIV) 및 콤보박스 언어 자동 전환
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         appState.lang = btn.dataset.lang;
+        appState.version = appState.lang === "ko" ? "개역한글" : "NIV";
         renderAll();
       });
     });
