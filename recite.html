@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>성경암송 - Library</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #d8dce2; /* 전체 배경 */
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      color: #1f2937;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* 상단 고정 메뉴 */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: rgba(248, 249, 250, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e5e7eb;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+    }
+
+    .top-header-inner {
+      width: 100%;
+      max-width: 960px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.01em;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #374151;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: #e5e7eb;
+      color: #111827;
+    }
+
+    .icon-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* 메인 콘텐츠 영역 (상단/하단 고정바 높이만큼 여백 확보) */
+    .main-container {
+      width: 100%;
+      max-width: 960px;
+      padding: 80px 20px 96px;
+    }
+
+    /* 카드 리스트 그리드 (모바일 1열, 태블릿/PC 2열 반응형) */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
+    /* 개별 암송 카드 박스 */
+    .recite-card {
+      background-color: #f8f9fa;
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .recite-card:hover {
+      transform: translateY(-2px);
+      background-color: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .recite-card:active {
+      transform: translateY(0);
+    }
+
+    /* 카드 왼쪽 텍스트 영역 */
+    .card-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .card-version {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #6b7280;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .card-sub {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #4b5563;
+    }
+
+    /* 카드 오른쪽 숫자 영역 */
+    .card-right {
+      flex-shrink: 0;
+      min-width: 60px;
+      height: 60px;
+      padding: 0 12px;
+      border-radius: 14px;
+      background-color: #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .verse-count-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #1f2937;
+      line-height: 1.1;
+    }
+
+    .verse-count-unit {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #4b5563;
+      margin-top: 2px;
+    }
+
+    /* 하단 고정 내비게이션 바 */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background-color: rgba(248, 249, 250, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid #e5e7eb;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: #6b7280;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-item:hover {
+      color: #1f2937;
+    }
+
+    .nav-item.active {
+      color: #111827;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 1.9;
+    }
+
+    .nav-item.active svg {
+      stroke-width: 2.3;
+    }
+
+    .nav-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .nav-item.active .nav-label {
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 고정 메뉴 -->
+  <header class="top-header">
+    <div class="top-header-inner">
+      <button type="button" id="searchBtn" class="icon-btn" aria-label="검색">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+
+      <h1 class="header-title" id="headerTitle">Library</h1>
+
+      <button type="button" id="settingsBtn" class="icon-btn" aria-label="설정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 (5개 카드 박스) -->
+  <main class="main-container">
+    <section id="cardList" class="card-grid" aria-label="성경암송 목록"></section>
+  </main>
+
+  <!-- 하단 고정 메뉴 -->
+  <nav class="bottom-nav" aria-label="하단 내비게이션">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item" data-tab="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span class="nav-label">Home</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="Recently">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span class="nav-label">Recently</span>
+      </button>
+
+      <button type="button" class="nav-item active" data-tab="Library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span class="nav-label">Library</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="Marks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="nav-label">Marks</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // 나중에 각 항목의 제목, 역본, 구절 수만 수정하면 화면에 자동 반영됩니다.
+    const libraryItems = [
+      { id: 1, version: "개역한글", title: "그리스도와의 새출발 5구절", subText: "5구절", count: 5 },
+      { id: 2, version: "개역한글", title: "그리스도와의 새출발 5구절", subText: "5구절", count: 5 },
+      { id: 3, version: "개역한글", title: "그리스도와의 새출발 5구절", subText: "5구절", count: 5 },
+      { id: 4, version: "개역한글", title: "그리스도와의 새출발 5구절", subText: "5구절", count: 5 },
+      { id: 5, version: "개역한글", title: "그리스도와의 새출발 5구절", subText: "5구절", count: 5 }
+    ];
+
+    function renderCards(items) {
+      const cardListEl = document.getElementById("cardList");
+      cardListEl.innerHTML = items.map(item => `
+        <article class="recite-card" data-id="${item.id}" role="button" tabindex="0">
+          <div class="card-left">
+            <span class="card-version">${item.version}</span>
+            <h2 class="card-title">${item.title}</h2>
+            <p class="card-sub">${item.subText}</p>
+          </div>
+          <div class="card-right">
+            <span class="verse-count-num">${item.count}</span>
+            <span class="verse-count-unit">구절</span>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // 하단 탭 활성화 전환 이벤트
+    document.querySelectorAll(".nav-item").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(btn => btn.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById("headerTitle").textContent = button.dataset.tab;
+      });
+    });
+
+    // 초기 렌더링
+    renderCards(libraryItems);
+  </script>
+</body>
+</html>
